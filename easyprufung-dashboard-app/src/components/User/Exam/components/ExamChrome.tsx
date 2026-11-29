@@ -111,8 +111,12 @@ export function PartInformation({
     total: number;
     extra?: ReactNode;
 }) {
+    const shortsMode = useShortsMode();
+    const listening = shortsMode && exercise.partKey.startsWith("HOEREN_");
+    const [hideInstructions, setHideInstructions] = useState(false);
+    useEffect(() => { setHideInstructions(false); }, [exercise.id, shortsMode]);
     return (
-        <section lang="de" dir="ltr" className="exam-part-information overflow-hidden rounded-[1.75rem] border border-black bg-white shadow-frame">
+        <section lang="de" dir="ltr" className={`exam-part-information overflow-hidden rounded-[1.75rem] border border-black bg-white shadow-frame${listening && hideInstructions ? " listening-instructions-hidden" : ""}`}>
             <div className="p-6 sm:p-8 lg:p-10">
                 <p className="text-sm font-bold text-black/50">
                     {exercise.sectionTitle}
@@ -122,9 +126,10 @@ export function PartInformation({
                     {exercise.partTitle}
                 </h1>
 
-                <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-black/80 sm:text-base">
+                {listening ? !hideInstructions && <button type="button" className="listening-instructions-trigger mt-3 whitespace-pre-wrap text-sm leading-7 text-black/80"
+                    aria-label="Anweisungen ausblenden" onClick={() => setHideInstructions(true)}>{exercise.instructions}</button> : <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-black/80 sm:text-base">
                     {exercise.instructions}
-                </p>
+                </p>}
 
                 {extra && <div className="mt-6">{extra}</div>}
             </div>

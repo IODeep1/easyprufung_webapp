@@ -166,11 +166,14 @@ function ClozePassagePreview({ exercise, answers, onSelection, readOnly }: {
     </div>;
 }
 
-function TaskPages({ exercise, answers = {}, onSelection = () => {}, readOnly = false, focusedListening, onListeningFocus }: {
+function TaskPages({ exercise, answers = {}, onSelection = () => {}, readOnly = false, focusedListening, onListeningFocus, hideInstructions = false, onHideInstructions }: {
     exercise: ExerciseView; answers?: AnswerMap; onSelection?: Props["onSelection"]; readOnly?: boolean;
     focusedListening?: string | null; onListeningFocus?: (number: string) => void;
+    hideInstructions?: boolean; onHideInstructions?: () => void;
 }): ReactNode[] {
-    const heading = <p className="paper-instructions">{instructions(exercise)}</p>;
+    const heading = hideInstructions ? null : onHideInstructions
+        ? <button type="button" className="paper-instructions listening-instructions-trigger" aria-label="Anweisungen ausblenden" onClick={onHideInstructions}>{instructions(exercise)}</button>
+        : <p className="paper-instructions">{instructions(exercise)}</p>;
     const content = <div className="paper-prose paper-reading">{exercise.content}</div>;
     switch (exercise.partKey) {
         case "LESEN_1":
@@ -221,29 +224,76 @@ function AnswerRow({ question, answers, onSelection, readOnly, result, uppercase
     </fieldset>;
 }
 
+/** Pick the largest statement font that fits, including the enlarged focused row. */
+export function fitListeningStatements(list: HTMLElement): void {
+    if (list.clientHeight <= 0 || list.clientWidth <= 0) return;
+    const apply = (size: number) => {
+        list.style.setProperty("--listening-fit-font", `${size}px`);
+        list.style.setProperty("--listening-fit-focus-font", `${size + 2}px`);
+    };
+    apply(18);
+    if (list.scrollHeight <= list.clientHeight + 1) return;
+    let lower = 8;
+    let upper = 18;
+    apply(lower);
+    for (let attempt = 0; attempt < 8; attempt++) {
+        const size = (lower + upper) / 2;
+        apply(size);
+        if (list.scrollHeight <= list.clientHeight) lower = size;
+        else upper = size;
+    }
+    apply(Math.floor(lower * 4) / 4);
+}
+
 export function PaperExam(props: Props) {
     const { session, index, answers, onSelection, onText, readOnly, reviewResults } = props;
     const [answersOpen, setAnswersOpen] = useState(true);
     const shortsMode = useShortsMode();
     const [focusedListening, setFocusedListening] = useState<string | null>(null);
-    useEffect(() => { setFocusedListening(null); }, [session.sessionId, index, shortsMode]);
+    const [hideInstructions, setHideInstructions] = useState(false);
+    useEffect(() => { setFocusedListening(null); setHideInstructions(false); }, [session.sessionId, index, shortsMode]);
     const answerPanelId = useId();
     const answerToggle = useRef<HTMLButtonElement>(null);
     const exercise = session.exercises[index];
+    const root = useRef<HTMLElement>(null);
+    const fitListening = shortsMode && hideInstructions && exercise?.partKey === "HOEREN_2";
+    useLayoutEffect(() => {
+        if (!fitListening) return;
+        const page = root.current?.querySelector<HTMLElement>(".paper-booklet-spread > .paper-page");
+        const list = page?.querySelector<HTMLElement>(".paper-questions");
+        if (!page || !list) return;
+        const fit = () => fitListeningStatements(list);
+        fit();
+        const scroller = root.current?.closest<HTMLElement>(".shorts-content");
+        if (scroller) scroller.scrollTop += page.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+        const observer = typeof window.ResizeObserver === "function" ? new window.ResizeObserver(fit) : null;
+        observer?.observe(list);
+        return () => {
+            observer?.disconnect();
+            list.style.removeProperty("--listening-fit-font");
+            list.style.removeProperty("--listening-fit-focus-font");
+        };
+    }, [fitListening, session.sessionId, exercise?.id]);
+    useLayoutEffect(() => {
+        if (!fitListening) return;
+        const list = root.current?.querySelector<HTMLElement>(".paper-questions");
+        if (list) fitListeningStatements(list);
+    }, [fitListening, focusedListening]);
     // The runner gates these exercises before registration; retain the boundary here too.
     if (props.registrationRequiredFrom !== undefined && index >= props.registrationRequiredFrom) {
         return <section className="paper-exam" role="status">Bitte melden Sie sich an, um fortzufahren.</section>;
     }
     const focusEnabled = shortsMode && exercise.partKey.startsWith("HOEREN_");
     const pages = TaskPages({ exercise, answers, onSelection, readOnly, focusedListening: focusEnabled ? focusedListening : null,
-        onListeningFocus: number => setFocusedListening(current => current === number ? null : number) });
+        onListeningFocus: number => setFocusedListening(current => current === number ? null : number),
+        hideInstructions: focusEnabled && hideInstructions, onHideInstructions: focusEnabled ? () => setHideInstructions(true) : undefined });
     const firstPage = 6 + session.exercises.slice(0, index).reduce((total, part) => total + TaskPages({exercise: part}).length, 0);
     const written = exercise.questions.filter(q => q.type === "FREE_TEXT");
     const objective = exercise.questions.filter(q => q.type !== "FREE_TEXT");
     const writing = written.length > 0;
     const title = `${exercise.sectionTitle} ${exercise.partTitle}`;
     const answeredCount = objective.filter(q => answers[q.number]?.selectedOptionKeys.length).length;
-    return <section className={`paper-exam${/^SPRACHE_[12]$/.test(exercise.partKey) ? " paper-exam--cloze" : ""}${exercise.partKey.startsWith("HOEREN_") ? " paper-exam--listening" : ""}`} lang="de" dir="ltr">
+    return <section ref={root} className={`paper-exam${/^SPRACHE_[12]$/.test(exercise.partKey) ? " paper-exam--cloze" : ""}${exercise.partKey.startsWith("HOEREN_") ? " paper-exam--listening" : ""}${focusEnabled && hideInstructions ? " listening-instructions-hidden" : ""}${fitListening ? " paper-exam--fit-listening" : ""}`} lang="de" dir="ltr">
         <div className="paper-toolbar">
             <strong className="paper-document-label">Aufgabenheft · {title}</strong>
             <div className="paper-toolbar-actions">

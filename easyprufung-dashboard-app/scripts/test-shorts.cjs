@@ -24,8 +24,8 @@ function load(file) {
 }
 const mode = load(path.join(base, 'shorts/shorts-mode.ts'));
 const { ShortsFrame } = load(path.join(base, 'shorts/ShortsFrame.tsx'));
-const { PaperExam } = load(path.join(base, 'paper/PaperExam.tsx'));
-const { ExamHeader } = load(path.join(base, 'components/ExamChrome.tsx'));
+const { PaperExam, fitListeningStatements } = load(path.join(base, 'paper/PaperExam.tsx'));
+const { ExamHeader, PartInformation } = load(path.join(base, 'components/ExamChrome.tsx'));
 const { PartRenderer } = load(path.join(base, 'components/PartRenderer.tsx'));
 const parts = ['LESEN_1','LESEN_2','LESEN_3','SPRACHE_1','SPRACHE_2','HOEREN_1','HOEREN_2','HOEREN_3','SCHREIBEN_EMAIL'];
 const exercises = parts.map((partKey, i) => ({
@@ -45,7 +45,7 @@ function Harness({index, paper}) {
     const onText = (number, text) => setAnswers(old => ({...old, [number]: {selectedOptionKeys: [], text}}));
     return React.createElement(ShortsFrame, {resetKey: index}, paper
         ? React.createElement(PaperExam, {session, index, answers, onSelection, onText})
-        : React.createElement(PartRenderer, {exercise: exercises[index], answers, onSelection, onText}));
+        : React.createElement(React.Fragment, null, React.createElement(PartInformation, {exercise: exercises[index], index, total:9}), React.createElement(PartRenderer, {exercise: exercises[index], answers, onSelection, onText})));
 }
 const root = createRoot(document.getElementById('root'));
 async function render(index, paper) { await act(async () => root.render(React.createElement(Harness, {key: `${index}-${paper}`, index, paper}))); }
@@ -120,6 +120,11 @@ async function render(index, paper) { await act(async () => root.render(React.cr
             assert.equal(content.querySelector('.paper-preview-gap').textContent, `___${number}___`, 'Clearing the answer sheet clears the gap');
         }
         if (index >= 5 && index <= 7) {
+            const beforeHide = JSON.stringify(latest);
+            await act(async () => content.querySelector('[aria-label="Anweisungen ausblenden"]').click());
+            assert.equal(content.querySelector('[aria-label="Anweisungen ausblenden"]'), null, 'Listening instructions are hidden');
+            assert.ok(content.querySelector('.listening-instructions-hidden'), 'Larger statement layout is enabled');
+            assert.equal(JSON.stringify(latest), beforeHide, 'Hiding instructions does not change answers');
             const triggers = content.querySelectorAll('.listening-focus-trigger');
             assert.equal(triggers.length, 2);
             if (triggers[0].getAttribute('aria-pressed') === 'true') await act(async () => triggers[0].click());
@@ -158,6 +163,19 @@ async function render(index, paper) { await act(async () => root.render(React.cr
             if (index >= 5 && index <= 7) assert.ok(content.querySelector('.exam-listening-table'), 'Original listening table');
         }
     }
+    const tenQuestions = Array.from({length:10}, (_, i) => ({...exercises[6].questions[0], id:'ten-'+i, number:String(46+i), prompt:'Der Sprecher beschreibt seine Erfahrungen mit Arbeit und Freizeit.'}));
+    const fitSession = {...session, sessionId:'fit-ten', exercises:[{...exercises[6],id:'fit-ten-part',questions:tenQuestions}]};
+    await act(async () => root.render(React.createElement(ShortsFrame, null, React.createElement(PaperExam, {session:fitSession,index:0,answers:{},onSelection:()=>{},onText:()=>{}}))));
+    await act(async () => document.querySelector('[aria-label="Anweisungen ausblenden"]').click());
+    assert.ok(document.querySelector('.paper-exam--fit-listening'));
+    assert.equal(document.querySelectorAll('.paper-questions .listening-focus-trigger').length, 10, 'All ten statements are retained');
+    const fitList = document.querySelector('.paper-questions');
+    Object.defineProperty(fitList, 'clientHeight', {configurable:true,get:()=>400});
+    Object.defineProperty(fitList, 'clientWidth', {configurable:true,get:()=>400});
+    Object.defineProperty(fitList, 'scrollHeight', {configurable:true,get:()=>Math.ceil(parseFloat(fitList.style.getPropertyValue('--listening-fit-font'))*28+20)});
+    fitListeningStatements(fitList);
+    assert.ok(fitList.scrollHeight <= fitList.clientHeight, 'Font fitting stays inside available height');
+    assert.ok(parseFloat(fitList.style.getPropertyValue('--listening-fit-font')) >= 13, 'Fitting selects the largest practical font');
     await require('i18next').init({lng:'de',resources:{de:{translation:{}}}});
     const { ExamReviewPage } = load(path.join(base, 'ExamReviewPage.tsx'));
     const result = {passed:true, score:1, maximumScore:1, percentage:100, sections:[], overallFeedback:null,

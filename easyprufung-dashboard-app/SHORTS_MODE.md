@@ -66,7 +66,7 @@ writing responses use 18px. Paper answer labels are 16px, question numbers are 1
 are enlarged with more spacing. Normal mode is unchanged.
 
 In Hörverstehen Teil 1, 2 and 3, click a statement to focus it: its text becomes
-slightly larger and underlined, while the other statements blur. Click another
+slightly larger and bold, while the other statements blur. Click another
 statement to move focus, or the same statement again to clear it. Enter/Space
 works too. This applies to both paper and digital Shorts layouts; answer
 controls and audio stay usable. Focus resets when changing parts.
@@ -81,3 +81,13 @@ other statements and rows blur without changing any selected answers.
 Each booklet page also has a minimum height equal to the space between the
 two recording margins, matching the Antwortbogen. The page footer stays at
 the bottom. Longer pages continue scrolling without shrinking the text.
+
+Click the listening instructions paragraph in Shorts mode to hide it and enlarge
+all statements. The selected statement still receives the stronger focus effect.
+This works in paper and digital Hörverstehen parts 1–3. Instructions return when
+changing parts; exam answers and audio playback are unaffected.
+
+For Hörverstehen Teil 2, hiding the instructions enables a compact single-page
+view for all ten statements. The page scrolls into position automatically.
+Statement text adjusts to the available height, including when focus changes
+or the window is resized. Other parts keep their existing text sizes.
