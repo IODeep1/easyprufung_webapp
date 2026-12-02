@@ -206,17 +206,17 @@
 .paper-preview-gap-wrap { display: inline-block; position: relative; }
 .paper-preview-gap { font: inherit; font-weight: bold; color: #b02738; border-bottom: 1px dashed #b02738; }
 .paper-preview-gap[aria-expanded="true"] { background: #fff6cf; }
-.paper-preview-gap.paper-preview-gap--filled { color: #000; font-weight: 700; border-bottom: 0; background: transparent; }
+.paper-preview-gap.paper-preview-gap--filled { color: #000; font-size: 20px; font-weight: 700; border-bottom: 0; background: transparent; }
 .paper-cloze-preview {
     position: absolute; top: 100%; left: 0; z-index: 40; display: block;
-    width: min(300px, 70cqw); padding: 10px; border: 1px solid #555; background: #fff;
+    width: min(420px, 90cqw); padding: 10px; border: 1px solid #555; background: #fff;
     box-shadow: 0 3px 10px #0002; white-space: normal; color: #202020; font: 15px/1.5 Arial, sans-serif;
 }
 .paper-cloze-preview-heading { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 6px; }
 .paper-cloze-preview-heading button { width: 24px; height: 24px; border: 1px solid #aaa; background: white; font-size: 18px; }
 .shorts-stage .paper-cloze-preview .paper-preview-original-options { grid-template-columns: 1fr; margin: 0; font-size: 15px; }
-.shorts-stage .paper-cloze-preview .paper-preview-original-bank { margin: 0; padding: 12px; font-size: 15px; }
-.paper-preview-option { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; }
+.shorts-stage .paper-cloze-preview .paper-preview-original-bank { margin: 0; padding: 12px; font-size: 15px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.paper-preview-option { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 .paper-preview-original-options .paper-preview-option { display: flex; align-items: baseline; gap: 14px; }
 .paper-preview-option:disabled { cursor: default; }
 .paper-preview-option:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
@@ -304,4 +304,7 @@
 .shorts-stage .paper-exam--fit-listening .paper-questions .is-listening-focused .listening-focus-trigger {
     font-size: var(--listening-fit-focus-font, 18px);
 }
+
+.shorts-stage .paper-word-bank .is-word-used,
+.shorts-stage .exam-word-options .is-word-used { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 

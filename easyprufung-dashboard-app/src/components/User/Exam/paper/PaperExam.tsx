@@ -95,26 +95,39 @@ function ClozePassagePreview({ exercise, answers, onSelection, readOnly }: {
     useLayoutEffect(() => {
         if (!shorts || !open || !popup.current || !passage.current) return;
         const box = popup.current;
-        box.style.transform = "";
-        const rect = box.getBoundingClientRect();
-        const bounds = passage.current.getBoundingClientRect();
-        const shift = Math.max(bounds.left + 4 - rect.left, Math.min(0, bounds.right - 4 - rect.right));
-        box.style.transform = `translateX(${shift}px)`;
-        const gap = box.parentElement;
-        const scroll = passage.current.closest<HTMLElement>(".paper-exam");
-        if (gap && scroll) {
-            const gapRect = gap.getBoundingClientRect();
-            const view = scroll.getBoundingClientRect();
-            if (gapRect.top < view.top || rect.bottom > view.bottom) {
-                scroll.scrollTop = Math.max(0, scroll.scrollTop + gapRect.top - view.top - view.height * .22);
+        const position = () => {
+            if (!passage.current) return;
+            box.style.transform = "";
+            const bounds = (passage.current.closest(".shorts-stage") ?? passage.current).getBoundingClientRect();
+            if (bounds.width > 24) box.style.maxWidth = `${bounds.width - 24}px`;
+            const bank = box.querySelector<HTMLElement>(".paper-preview-original-bank");
+            if (bank) {
+                bank.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+                if (bank.clientWidth > 0 && bank.scrollWidth > bank.clientWidth + 1) bank.style.gridTemplateColumns = "minmax(0, 1fr)";
             }
-        }
+            const rect = box.getBoundingClientRect();
+            const shift = Math.max(bounds.left + 12 - rect.left, Math.min(0, bounds.right - 12 - rect.right));
+            box.style.transform = `translateX(${shift}px)`;
+            const gap = box.parentElement;
+            const scroll = passage.current.closest<HTMLElement>(".shorts-content");
+            if (gap && scroll) {
+                const gapRect = gap.getBoundingClientRect();
+                const view = scroll.getBoundingClientRect();
+                if (gapRect.top < view.top || rect.bottom > view.bottom) {
+                    scroll.scrollTop = Math.max(0, scroll.scrollTop + gapRect.top - view.top - view.height * .22);
+                }
+            }
+        };
+        position();
+        window.addEventListener("resize", position);
+        return () => window.removeEventListener("resize", position);
     }, [shorts, open, number]);
 
     if (!shorts) return <div className="paper-prose paper-letter">{paperGaps(exercise.content || "")}</div>;
 
     const unavailable = (key: string) => Boolean(readOnly || (exercise.partKey === "SPRACHE_2" &&
         exercise.questions.some(q => q.number !== number && answers[q.number]?.selectedOptionKeys.includes(key))));
+    const wordUsed = (key: string) => exercise.questions.some(q => answers[q.number]?.selectedOptionKeys.includes(key));
     const choose = (key: string) => {
         if (unavailable(key)) return;
         onSelection(number, key);
@@ -142,7 +155,7 @@ function ClozePassagePreview({ exercise, answers, onSelection, readOnly }: {
                 </li>)}</ol></section>
             </div> : <ol className="paper-word-bank paper-preview-original-bank">
                 {options.map(option => <li key={option.key}>
-                    <button type="button" className="paper-preview-option" disabled={unavailable(option.key)}
+                    <button type="button" className={`paper-preview-option${wordUsed(option.key) ? " is-word-used" : ""}`} disabled={unavailable(option.key)}
                         aria-pressed={answers[number]?.selectedOptionKeys.includes(option.key) ?? false} onClick={() => choose(option.key)}>
                         <b>{option.key.toUpperCase()}</b> {option.text.toUpperCase()}
                     </button>
@@ -166,10 +179,11 @@ function ClozePassagePreview({ exercise, answers, onSelection, readOnly }: {
     </div>;
 }
 
-function TaskPages({ exercise, answers = {}, onSelection = () => {}, readOnly = false, focusedListening, onListeningFocus, hideInstructions = false, onHideInstructions }: {
+function TaskPages({ exercise, answers = {}, onSelection = () => {}, readOnly = false, focusedListening, onListeningFocus, hideInstructions = false, onHideInstructions, popupOnly = false }: {
     exercise: ExerciseView; answers?: AnswerMap; onSelection?: Props["onSelection"]; readOnly?: boolean;
     focusedListening?: string | null; onListeningFocus?: (number: string) => void;
     hideInstructions?: boolean; onHideInstructions?: () => void;
+    popupOnly?: boolean;
 }): ReactNode[] {
     const heading = hideInstructions ? null : onHideInstructions
         ? <button type="button" className="paper-instructions listening-instructions-trigger" aria-label="Anweisungen ausblenden" onClick={onHideInstructions}>{instructions(exercise)}</button>
@@ -186,8 +200,8 @@ function TaskPages({ exercise, answers = {}, onSelection = () => {}, readOnly = 
             pages.push(<div className="paper-ad-columns">{ads.map((ad, n) => <p key={n} className="paper-ad paper-prose">{ad}</p>)}</div>);
             return pages;
         }
-        case "SPRACHE_1": return [<>{heading}<ClozePassagePreview key={exercise.id} exercise={exercise} answers={answers} onSelection={onSelection} readOnly={readOnly} /><div className="paper-language-options paper-cloze-static-options">{exercise.questions.map(q => <section key={q.number}><b>{q.number}</b><ol className="paper-choice-list">{q.options.map(o => <li key={o.key}><b>{o.key.toLowerCase()}</b><span>{o.text}</span></li>)}</ol></section>)}</div></>];
-        case "SPRACHE_2": return [<>{heading}<ClozePassagePreview key={exercise.id} exercise={exercise} answers={answers} onSelection={onSelection} readOnly={readOnly} /><ol className="paper-word-bank paper-cloze-static-options">{paperOptions(exercise.questions).map(o => <li key={o.key}><b>{o.key.toUpperCase()}</b> {o.text.toUpperCase()}</li>)}</ol></>];
+        case "SPRACHE_1": return [<>{heading}<ClozePassagePreview key={exercise.id} exercise={exercise} answers={answers} onSelection={onSelection} readOnly={readOnly} />{!popupOnly && <div className="paper-language-options paper-cloze-static-options">{exercise.questions.map(q => <section key={q.number}><b>{q.number}</b><ol className="paper-choice-list">{q.options.map(o => <li key={o.key}><b>{o.key.toLowerCase()}</b><span>{o.text}</span></li>)}</ol></section>)}</div>}</>];
+        case "SPRACHE_2": return [<>{heading}<ClozePassagePreview key={exercise.id} exercise={exercise} answers={answers} onSelection={onSelection} readOnly={readOnly} />{!popupOnly && <ol className="paper-word-bank paper-cloze-static-options">{paperOptions(exercise.questions).map(o => <li key={o.key} className={exercise.questions.some(q => answers[q.number]?.selectedOptionKeys.includes(o.key)) ? "is-word-used" : undefined}><b>{o.key.toUpperCase()}</b> {o.text.toUpperCase()}</li>)}</ol>}</>];
         case "HOEREN_1":
         case "HOEREN_2":
         case "HOEREN_3": return [<>{heading}<Questions exercise={exercise} showStimulus={false} focused={focusedListening} onFocus={onListeningFocus} /></>];
@@ -284,7 +298,7 @@ export function PaperExam(props: Props) {
         return <section className="paper-exam" role="status">Bitte melden Sie sich an, um fortzufahren.</section>;
     }
     const focusEnabled = shortsMode && exercise.partKey.startsWith("HOEREN_");
-    const pages = TaskPages({ exercise, answers, onSelection, readOnly, focusedListening: focusEnabled ? focusedListening : null,
+    const pages = TaskPages({ exercise, answers, onSelection, readOnly, popupOnly: shortsMode, focusedListening: focusEnabled ? focusedListening : null,
         onListeningFocus: number => setFocusedListening(current => current === number ? null : number),
         hideInstructions: focusEnabled && hideInstructions, onHideInstructions: focusEnabled ? () => setHideInstructions(true) : undefined });
     const firstPage = 6 + session.exercises.slice(0, index).reduce((total, part) => total + TaskPages({exercise: part}).length, 0);

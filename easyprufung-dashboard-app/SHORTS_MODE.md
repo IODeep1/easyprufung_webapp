@@ -26,9 +26,8 @@ bar. The surrounding background is also white.
   on the original answer sheet below. Editing or clearing the answer sheet updates
   the gap as well. Selection closes the overlay; reopening it lets you change the
   answer. Read-only review cannot change answers. Outside Shorts mode the original
-  static option lists remain unchanged. In Shorts mode the original numbered a/b/c
-  lists and boxed word bank are also retained below the passage; the optional
-  overlay uses the same answer styling, without a visible gap heading. Teil 2
+  static option lists remain unchanged. In Shorts mode the options appear only in the popup, which
+  uses the original numbered a/b/c lists and boxed word-bank styling, without a visible gap heading. Teil 2
   answer words and their letter labels are uppercase.
 - Writing keeps the original task prompt followed by the lined response sheet.
 - There are no replacement quiz cards or per-question navigation. All questions
@@ -91,3 +90,16 @@ For Hörverstehen Teil 2, hiding the instructions enables a compact single-page
 view for all ten statements. The page scrolls into position automatically.
 Statement text adjusts to the available height, including when focus changes
 or the window is resized. Other parts keep their existing text sizes.
+
+In Sprachbausteine Teil 2, used word choices are struck through in both the
+overlay and the digital word bank. Editing or clearing an answer updates
+the strike-through immediately. The filled word in the paragraph stays bold
+and black without a strike-through.
+
+The cloze answer popup is wider (up to 420px within the recording canvas).
+Each option stays on one line. The word bank switches to one column if two
+columns would make long choices overflow. The popup stays inside the canvas
+when opening or resizing.
+
+Selected answers inside the Sprachbausteine Teil 1 and Teil 2 paragraphs use
+20px black bold text, larger than the surrounding passage.

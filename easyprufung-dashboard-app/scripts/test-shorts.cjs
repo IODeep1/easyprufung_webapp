@@ -90,7 +90,7 @@ async function render(index, paper) { await act(async () => root.render(React.cr
             assert.ok(region(), 'Answer possibilities are shown below the gap');
             assert.ok(!region().textContent.includes('Lücke'), 'Overlay has no visible gap heading');
             if(index === 4) assert.equal(region().querySelector('ol').textContent, region().querySelector('ol').textContent.toUpperCase());
-            assert.ok(content.querySelector('.paper-cloze-static-options'), 'Original printed answer lists remain below the passage');
+            assert.equal(content.querySelector('.paper-cloze-static-options'), null, 'Options appear only in the popup');
             assert.equal(region().querySelectorAll('li').length, exercises[index].questions[0].options.length);
             assert.equal(content.querySelector('.paper-cloze-preview-toolbar'), null, 'No gap selector or show-options toolbar');
             const toggle = () => content.querySelector('.paper-preview-gap');
@@ -114,10 +114,20 @@ async function render(index, paper) { await act(async () => root.render(React.cr
             const expectedText = index === 4 ? 'ANTWORT B' : 'Antwort B';
             assert.equal(content.querySelector('.paper-preview-gap').textContent, expectedText, 'Overlay fills the text gap');
             assert.ok(content.querySelector('.paper-preview-gap--filled'), 'Filled answer uses dedicated black and bold styling');
+            if (index === 4) {
+                await act(async () => content.querySelector('.paper-preview-gap').click());
+                assert.ok(region().querySelector('.paper-preview-option.is-word-used').textContent.includes('ANTWORT B'), 'Used word is struck through in the overlay');
+                await act(async () => content.querySelector('.paper-preview-gap').click());
+            }
             await act(async () => content.querySelector(`input[name="paper-${number}"][value="a"]`).click());
             assert.equal(content.querySelector('.paper-preview-gap').textContent, index === 4 ? 'ANTWORT A' : 'Antwort A', 'Answer-sheet edits update the gap');
             await act(async () => content.querySelector(`[aria-label="Antwort ${number} löschen"]`).click());
             assert.equal(content.querySelector('.paper-preview-gap').textContent, `___${number}___`, 'Clearing the answer sheet clears the gap');
+            if (index === 4) {
+                await act(async () => content.querySelector('.paper-preview-gap').click());
+                assert.equal(region().querySelector('.is-word-used'), null, 'Clearing restores the popup option');
+                await act(async () => content.querySelector('.paper-preview-gap').click());
+            }
         }
         if (index >= 5 && index <= 7) {
             const beforeHide = JSON.stringify(latest);

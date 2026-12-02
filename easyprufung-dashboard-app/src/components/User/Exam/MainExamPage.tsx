@@ -55,6 +55,8 @@ export default function MainExamPage() {
         const restore = async () => {
             try {
                 const active = await getActiveExam();
+                console.log(JSON.stringify(active));
+
                 if (cancelled || run !== preparationRun.current) return;
                 const draft = active ? await getExamProgress(active.sessionId) : null;
                 if (cancelled || run !== preparationRun.current) return;

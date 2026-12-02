@@ -842,6 +842,7 @@ function SprachbausteineTeil2({
                                                     ? "border-black bg-white text-black hover:bg-yellow-100"
                                                     : "border-black bg-white text-black hover:bg-black/5"
                                         }
+                                            ${unavailable ? "is-word-used" : ""}
                                             disabled:cursor-not-allowed
                                             disabled:border-gray-300
                                             disabled:bg-gray-300
