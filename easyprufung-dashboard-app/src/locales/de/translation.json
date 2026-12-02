@@ -169,6 +169,7 @@
     "digitalDescription": "Aufgaben direkt am Bildschirm bearbeiten.",
     "paperLabel": "Papierbasiert",
     "paperDescription": "Aufgabenheft und separater Antwortbogen.",
-    "hint": "Wählen Sie das Format vor dem Start. Die Auswahl gilt für diese Prüfung."
+    "hint": "Wählen Sie das Format vor dem Start. Die Auswahl gilt für diese Prüfung.",
+    "chooseTitle": "Wie möchten Sie üben?"
   }
 }

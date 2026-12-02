@@ -169,6 +169,7 @@
     "digitalDescription": "Complete the tasks directly on screen.",
     "paperLabel": "Paper-based",
     "paperDescription": "Question booklet and separate answer sheet.",
-    "hint": "Choose the format before starting. Your choice applies to this exam."
+    "hint": "Choose the format before starting. Your choice applies to this exam.",
+    "chooseTitle": "How would you like to practice?"
   }
 }

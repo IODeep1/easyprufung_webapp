@@ -8,11 +8,11 @@ export function ExamFormatSelector({ value, onChange }: {
     const { t, i18n } = useTranslation();
     return <fieldset className="mt-8" data-no-translate lang={i18n.resolvedLanguage || i18n.language} dir={i18n.dir()}>
         <legend className="mb-3 text-xs font-black uppercase tracking-widest">{t("examFormatSelector.title")}</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3" dir="ltr">
             {([
-                ["DIGITAL", t("examFormatSelector.digitalLabel"), t("examFormatSelector.digitalDescription")],
-                ["PAPER", t("examFormatSelector.paperLabel"), t("examFormatSelector.paperDescription")]
-            ] as const).map(([format, title, description]) => <label key={format}
+                ["PAPER", t("examFormatSelector.paperLabel"), t("examFormatSelector.paperDescription")],
+                ["DIGITAL", t("examFormatSelector.digitalLabel"), t("examFormatSelector.digitalDescription")]
+            ] as const).map(([format, title, description]) => <label key={format} dir={i18n.dir()}
                 className={`cursor-pointer rounded-xl border p-4 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 ${value === format ? "border-black bg-black text-white" : "border-black bg-white text-black"}`}>
                 <span className="flex items-center gap-2">
                     <input type="radio" name="exam-format" value={format} checked={value === format}

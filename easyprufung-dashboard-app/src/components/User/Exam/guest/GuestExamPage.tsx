@@ -31,7 +31,7 @@ export default function GuestExamPage() {
  const navigate = useNavigate(), dispatch = useDispatch<any>();
  const { t, i18n } = useTranslation(); const copy = guestCopy(i18n.resolvedLanguage || i18n.language);
  const [chosenFormat, setChosenFormat] = useState<ExamFormat | null>(null);
- const [format, setFormat] = useState<ExamFormat>("DIGITAL");
+ const [format, setFormat] = useState<ExamFormat>("PAPER");
  const [session, setSession] = useState<ExamSessionView | null>(null);
  const [progress, setProgress] = useState<ExamProgress | null>(null);
  const [result, setResult] = useState<ExamResultView | null>(null);
@@ -76,7 +76,12 @@ export default function GuestExamPage() {
    if (!alive) return;
    let active = restored.session;
    if (!active) {
-    if (!chosenFormat) { setScreen("choose"); return; }
+    if (!chosenFormat) {
+     // A fresh guest selection always starts on Paper, including restored page state.
+     setFormat("PAPER");
+     setScreen("choose");
+     return;
+    }
     const startedAt = performance.now();
     setPreparation({ startedAt, durationMs: 90000 });
     active = await guestRequest<ExamSessionView>(guest.token, `/start?format=${chosenFormat}`, {method: "POST"});
@@ -135,7 +140,7 @@ export default function GuestExamPage() {
  if (screen === "choose") return <main className="grid min-h-screen place-items-center bg-white p-6 text-black">
   <section className="w-full max-w-xl rounded-3xl border border-black p-7 sm:p-10">
    <p className="text-xs font-black uppercase tracking-widest">SmartPrüfung · Deutsch B1</p>
-   <h1 className="mt-4 text-3xl font-black">Wie möchten Sie üben?</h1>
+   <h1 data-no-translate dir="auto" className="mt-4 text-3xl font-black">{t("examFormatSelector.chooseTitle")}</h1>
    <ExamFormatSelector value={format} onChange={setFormat} />
    <button type="button" onClick={() => { setScreen("loading"); setChosenFormat(format); }} className="mt-7 w-full rounded-xl bg-black px-6 py-4 font-bold text-white">Prüfung starten</button>
   </section>

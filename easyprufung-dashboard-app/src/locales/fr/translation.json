@@ -169,6 +169,7 @@
     "digitalDescription": "Répondez aux questions directement à l’écran.",
     "paperLabel": "Sur papier",
     "paperDescription": "Livret de questions et feuille de réponses séparée.",
-    "hint": "Choisissez le format avant de commencer. Votre choix s’applique à cet examen."
+    "hint": "Choisissez le format avant de commencer. Votre choix s’applique à cet examen.",
+    "chooseTitle": "Comment souhaitez-vous vous entraîner ?"
   }
 }

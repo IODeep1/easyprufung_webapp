@@ -178,6 +178,7 @@
     "digitalDescription": "Soruları doğrudan ekranda yanıtlayın.",
     "paperLabel": "Kâğıt tabanlı",
     "paperDescription": "Soru kitapçığı ve ayrı cevap kâğıdı.",
-    "hint": "Başlamadan önce formatı seçin. Seçiminiz bu sınav için geçerlidir."
+    "hint": "Başlamadan önce formatı seçin. Seçiminiz bu sınav için geçerlidir.",
+    "chooseTitle": "Nasıl pratik yapmak istersiniz?"
   }
 }

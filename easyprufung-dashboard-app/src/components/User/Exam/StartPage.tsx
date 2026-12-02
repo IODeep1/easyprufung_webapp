@@ -87,7 +87,7 @@ export function StartPage({
     const [provider, setProvider] =
         useState<ExamProvider>("TELC");
 
-    const [format, setFormat] = useState<ExamFormat>("DIGITAL");
+    const [format, setFormat] = useState<ExamFormat>("PAPER");
 
     const [level, setLevel] =
         useState<CefrLevel>("B1");
